@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from 'react'
 import {
   ArrowRight,
   Check,
@@ -12,6 +18,7 @@ import {
   type Project,
   type ProjectDomain,
 } from './data/portfolioData'
+import './App.css'
 
 const filters: Array<'All' | ProjectDomain> = [
   'All',
@@ -23,6 +30,43 @@ const filters: Array<'All' | ProjectDomain> = [
 
 function validLink(value?: string) {
   return Boolean(value && !value.includes('[ADD'))
+}
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  return reduced
+}
+
+function tiltCard(event: ReactMouseEvent<HTMLElement>) {
+  const finePointer = window.matchMedia('(pointer: fine)').matches
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches
+  if (!finePointer || reducedMotion) return
+
+  const rect = event.currentTarget.getBoundingClientRect()
+  const x = (event.clientX - rect.left) / rect.width
+  const y = (event.clientY - rect.top) / rect.height
+  event.currentTarget.style.setProperty('--tilt-x', `${(0.5 - y) * 8}deg`)
+  event.currentTarget.style.setProperty('--tilt-y', `${(x - 0.5) * 8}deg`)
+  event.currentTarget.style.setProperty('--spot-x', `${x * 100}%`)
+  event.currentTarget.style.setProperty('--spot-y', `${y * 100}%`)
+}
+
+function resetTilt(event: ReactMouseEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty('--tilt-x', '0deg')
+  event.currentTarget.style.setProperty('--tilt-y', '0deg')
+  event.currentTarget.style.setProperty('--spot-x', '50%')
+  event.currentTarget.style.setProperty('--spot-y', '50%')
 }
 
 function answerFromPortfolio(query: string) {
@@ -92,6 +136,7 @@ function answerFromPortfolio(query: string) {
 }
 
 function ProjectVisual({ project }: { project: Project }) {
+  const reducedMotion = usePrefersReducedMotion()
   const nodes =
     project.architecture.length >= 3
       ? project.architecture.slice(0, 3)
@@ -102,7 +147,7 @@ function ProjectVisual({ project }: { project: Project }) {
       viewBox="0 0 560 150"
       role="img"
       aria-label={`${project.title} architecture preview`}
-      className="h-full w-full"
+      className="project-visual h-full w-full"
     >
       <rect width="560" height="150" rx="12" fill="#F8FAFC" />
       {nodes.map((node, index) => {
@@ -112,6 +157,7 @@ function ProjectVisual({ project }: { project: Project }) {
             {index < nodes.length - 1 && (
               <path
                 d={`M${x + 130} 75 H${x + 180}`}
+                className="diagram-connector"
                 stroke="#94A3B8"
                 strokeWidth="2"
                 strokeDasharray="5 5"
@@ -126,7 +172,13 @@ function ProjectVisual({ project }: { project: Project }) {
               fill="#FFFFFF"
               stroke="#CBD5E1"
             />
-            <circle cx={x + 18} cy="65" r="4" fill="#2563EB" />
+            <circle
+              cx={x + 18}
+              cy="65"
+              r="4"
+              fill="#2563EB"
+              className="diagram-status-dot"
+            />
             <text
               x={x + 30}
               y="70"
@@ -148,6 +200,15 @@ function ProjectVisual({ project }: { project: Project }) {
           </g>
         )
       })}
+      {!reducedMotion && nodes.length > 1 && (
+        <circle r="5" fill="#B6FF3B" className="project-dot">
+          <animateMotion
+            dur="3.6s"
+            repeatCount="indefinite"
+            path="M160 75 H210 M390 75 H420"
+          />
+        </circle>
+      )}
     </svg>
   )
 }
@@ -163,7 +224,7 @@ function ArchitectureDiagram({ project }: { project: Project }) {
         viewBox={`0 0 ${width} 120`}
         role="img"
         aria-label={`${project.title} architecture diagram`}
-        className="min-w-[680px]"
+        className="architecture-diagram min-w-[680px]"
       >
         {project.architecture.map((node, index) => {
           const x = index * (nodeWidth + gap)
@@ -172,6 +233,7 @@ function ArchitectureDiagram({ project }: { project: Project }) {
               {index < project.architecture.length - 1 && (
                 <path
                   d={`M${x + nodeWidth} 60 H${x + nodeWidth + gap}`}
+                  className="diagram-connector"
                   stroke="#94A3B8"
                   strokeWidth="2"
                   strokeDasharray="5 5"
@@ -186,7 +248,13 @@ function ArchitectureDiagram({ project }: { project: Project }) {
                 fill="#FFFFFF"
                 stroke="#CBD5E1"
               />
-              <circle cx={x + 18} cy="42" r="5" fill="#2563EB" />
+              <circle
+                cx={x + 18}
+                cy="42"
+                r="5"
+                fill="#2563EB"
+                className="diagram-status-dot"
+              />
               <text
                 x={x + 32}
                 y="47"
@@ -380,7 +448,7 @@ function App() {
   const hasEmail = validLink(portfolioData.profile.links.email)
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900">
+    <div className="arcade-shell min-h-screen bg-[#FAFAFA] text-slate-900">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-[#FAFAFA]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
           <a href="#top" className="flex min-w-0 items-center gap-3">
@@ -396,7 +464,7 @@ function App() {
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
-                className="text-sm font-medium text-slate-600 hover:text-blue-600"
+                className="nav-link text-sm font-medium text-slate-600 hover:text-blue-600"
               >
                 {item}
               </a>
@@ -405,7 +473,7 @@ function App() {
               <a
                 href={portfolioData.profile.links.resume}
                 download
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                className="arcade-button rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
               >
                 Download Resume
               </a>
@@ -429,7 +497,7 @@ function App() {
                   key={item}
                   href={`#${item.toLowerCase()}`}
                   onClick={() => setMobileOpen(false)}
-                  className="text-sm font-medium text-slate-700"
+                  className="nav-link text-sm font-medium text-slate-700"
                 >
                   {item}
                 </a>
@@ -438,7 +506,7 @@ function App() {
                 <a
                   href={portfolioData.profile.links.resume}
                   download
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white"
+                  className="arcade-button rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white"
                 >
                   Download Resume
                 </a>
@@ -463,13 +531,13 @@ function App() {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                className="arcade-button inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
               >
                 Explore Projects <ArrowRight size={16} />
               </a>
               <a
                 href="#ask"
-                className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-700"
+                className="arcade-button rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-700"
               >
                 Ask My Portfolio
               </a>
@@ -496,7 +564,11 @@ function App() {
             </div>
           </div>
 
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,.07)]">
+          <aside
+            className="tilt-card rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,.07)]"
+            onMouseMove={tiltCard}
+            onMouseLeave={resetTilt}
+          >
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <p className="font-mono text-[10px] tracking-widest text-slate-500">
@@ -506,7 +578,7 @@ function App() {
                   Evidence snapshot
                 </p>
               </div>
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="status-dot h-2 w-2 rounded-full bg-emerald-500" />
             </div>
             <div className="mt-4 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
               {(['AI / ML', 'Software Engineering'] as const).map((tab) => (
@@ -595,7 +667,7 @@ function App() {
             </div>
             <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 md:grid-cols-2 lg:grid-cols-4">
               {portfolioData.pipeline.map((step) => (
-                <article key={step.number} className="bg-white p-6">
+                <article key={step.number} className="pipeline-card bg-white p-6">
                   <p className="font-mono text-xs text-blue-600">
                     {step.number} // {step.title}
                   </p>
@@ -639,7 +711,9 @@ function App() {
             {filteredProjects.map((project) => (
               <article
                 key={project.id}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_8px_28px_rgba(15,23,42,.05)]"
+                className="tilt-card overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_8px_28px_rgba(15,23,42,.05)]"
+                onMouseMove={tiltCard}
+                onMouseLeave={resetTilt}
               >
                 <div className="h-36 border-b border-slate-200">
                   <ProjectVisual project={project} />
@@ -653,7 +727,7 @@ function App() {
                       </h3>
                     </div>
                     {project.status && (
-                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-[10px] text-amber-700">
+                      <span className="status-in-progress rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-mono text-[10px] text-amber-700">
                         {project.status}
                       </span>
                     )}
@@ -662,7 +736,7 @@ function App() {
                     {project.domains.map((domain) => (
                       <span
                         key={domain}
-                        className="rounded-md bg-slate-100 px-2 py-1 font-mono text-[10px] text-slate-600"
+                        className="tech-pill rounded-md bg-slate-100 px-2 py-1 font-mono text-[10px] text-slate-600"
                       >
                         {domain}
                       </span>
@@ -689,7 +763,7 @@ function App() {
                       {project.stack.map((item) => (
                         <span
                           key={item}
-                          className="rounded-md border border-slate-200 px-2.5 py-1 font-mono text-[10px] text-slate-600"
+                          className="tech-pill rounded-md border border-slate-200 px-2.5 py-1 font-mono text-[10px] text-slate-600"
                         >
                           {item}
                         </span>
@@ -700,7 +774,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                      className="arcade-button inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                     >
                       Case Study <ArrowRight size={14} />
                     </button>
@@ -749,7 +823,8 @@ function App() {
                     {group.skills.map((skill) => (
                       <span
                         key={skill.name}
-                        className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                        className="skill-chip inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                        data-projects={skill.projectIds?.join(', ')}
                       >
                         {skill.name}
                         {skill.projectIds?.map((id) => (
@@ -848,7 +923,7 @@ function App() {
                     key={preset}
                     type="button"
                     onClick={() => ask(preset)}
-                    className="rounded-full border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-blue-500 hover:text-blue-300"
+                    className="arcade-button rounded-full border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:border-blue-500 hover:text-blue-300"
                   >
                     {preset}
                   </button>
@@ -873,7 +948,7 @@ function App() {
                 />
                 <button
                   type="submit"
-                  className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500"
+                  className="arcade-button rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500"
                 >
                   Ask
                 </button>
@@ -906,7 +981,7 @@ function App() {
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+                    className="arcade-button inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700"
                   >
                     {copied ? <Check size={17} /> : <Copy size={17} />}
                     {copied ? 'Copied' : 'Copy Email'}
