@@ -10,6 +10,7 @@ export type Project = {
   domains: ProjectDomain[]
   status?: 'In Progress'
   problem: string
+  cardSummary: string
   whatItDoes: string
   stack: string[]
   dataset?: string
@@ -17,6 +18,7 @@ export type Project = {
   liveDemo?: string
   architecture: { label: string; detail: string }[]
   learnings: string[]
+  screenshots?: { src: string; alt: string }[]
 }
 
 export type SkillGroup = {
@@ -29,15 +31,15 @@ export const portfolioData = {
     name: 'Samiksha Bokade',
     title: 'AI/ML & Full-Stack Developer',
     status:
-      'Open to AI/ML, Software and Data Analyst Internships & Entry-Level Roles',
+      'Open to AI/ML and Software Internships & Entry-Level Roles',
     education:
       'B.Tech in Artificial Intelligence & Data Science, Prof. Ram Meghe Institute of Technology & Research, Amravati',
     educationPeriod: '2023 to present, final year',
     languages: ['English', 'Hindi', 'Marathi'],
     links: {
-      github: '',
-      linkedin: '',
-      email: '',
+      github: 'https://github.com/SamikshaBokade',
+      linkedin: 'http://www.linkedin.com/in/samiksha-bokade',
+      email: 'samikshasde1@gmail.com',
       resume: '',
     },
   },
@@ -81,6 +83,8 @@ export const portfolioData = {
       domains: ['AI / ML', 'Full-Stack'],
       problem:
         'Users need useful answers from uploaded documents without searching through every page.',
+      cardSummary:
+        'A full-stack AI document assistant for PDF, DOCX, TXT, CSV and XLSX files.',
       whatItDoes:
         'A full-stack AI document assistant for PDF, DOCX, TXT, CSV and XLSX files. It uses hybrid RAG with vector search and BM25, combined through Reciprocal Rank Fusion, and generates summaries, quizzes and flashcards.',
       stack: [
@@ -116,6 +120,7 @@ export const portfolioData = {
         'Hybrid retrieval combines semantic and lexical search paths.',
         'The project uses MongoDB Atlas for application data and ChromaDB for vector search.',
       ],
+      screenshots: [],
     },
     {
       id: 'PRJ-02',
@@ -124,6 +129,8 @@ export const portfolioData = {
       status: 'In Progress',
       problem:
         'Knowledge needs to be discovered across text, images and audio-visual dialogue data with explainability.',
+      cardSummary:
+        'Ongoing research on knowledge discovery across text, images and audio-visual dialogue data.',
       whatItDoes:
         'Ongoing research since July 2026 focused on knowledge discovery from text, images and audio-visual dialogue data, using CLIP and explainable AI methods.',
       stack: ['CLIP', 'XAI methods'],
@@ -156,6 +163,8 @@ export const portfolioData = {
       domains: ['Developer Tools'],
       problem:
         'Logging gaps and risky log statements in Python code are easy to miss.',
+      cardSummary:
+        'Finds unlogged exceptions, secrets in logs and unprotected API calls in Python code without running it. Includes a CLI and a Streamlit app.',
       whatItDoes:
         'Analyzes Python code with AST without executing it. Detects unlogged exceptions, secrets in logs, duplicate messages, print() usage and unprotected API/database calls. Provides a CLI and Streamlit web app with folder and ZIP scanning, severity filters and JSON report export. Offers optional AI explanations on top of rule-based detection, so findings do not depend on the AI. Limits ZIP upload size and uses GitHub Actions for linting, format checks and tests.',
       stack: [
@@ -191,6 +200,7 @@ export const portfolioData = {
         'Treat AI explanations as optional.',
         'Limit uploads for safety.',
       ],
+      screenshots: [],
     },
   ] as Project[],
   skillGroups: [
@@ -236,6 +246,11 @@ export const portfolioData = {
         { name: 'GitHub Actions (CI)', projectIds: ['PRJ-03'] },
         { name: 'Docker' },
         { name: 'API testing' },
+      ],
+    },
+    {
+      title: 'Python & Developer Tools',
+      skills: [
         { name: 'AST', projectIds: ['PRJ-03'] },
         { name: 'Streamlit', projectIds: ['PRJ-03'] },
         { name: 'pytest', projectIds: ['PRJ-03'] },

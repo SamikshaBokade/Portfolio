@@ -1,32 +1,43 @@
-# React + TypeScript + Vite
+# Samiksha Bokade Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive, proof-first personal portfolio for Samiksha Bokade, built with React, TypeScript, and Tailwind CSS.
 
-Currently, two official plugins are available:
+## Main features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Arcade-inspired responsive interface with custom fonts, 3D tilt, and hover effects
+- Filterable project ledger with keyboard-accessible case-study modals
+- Architecture diagrams with mobile-friendly vertical layouts
+- Skills matrix linked to supporting project evidence
+- Client-side "Ask My Portfolio" responses with no API key
+- Certification, contact, and placeholder-safe link sections
+- GitHub Pages deployment workflow
 
-## React Compiler
+## Screenshot
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+No real portfolio screenshot has been added yet. The README intentionally does not use a fake image.
 
-## Expanding the Oxlint configuration
+## Install
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Run locally
+
+```powershell
+npm run dev
+```
+
+## Build
+
+```powershell
+npm run build
+```
+
+## Lint
+
+```powershell
+npm run lint
+```
+
+Portfolio content is centralized in `src/data/portfolioData.ts`.

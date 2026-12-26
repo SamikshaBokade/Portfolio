@@ -201,7 +201,15 @@
     rgba(255, 79, 163, 0.24),
     transparent 42%
   );
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.arcade-shell .tilt-card:hover::before,
+.arcade-shell .tilt-card:focus-within::before,
+.arcade-shell .tilt-card:focus-visible::before {
+  opacity: 1;
 }
 
 .arcade-shell .tilt-card > * {
@@ -311,6 +319,10 @@
 @media (pointer: coarse) {
   .arcade-shell .tilt-card {
     transform: none !important;
+  }
+
+  .arcade-shell .tilt-card::before {
+    opacity: 0 !important;
   }
 }
 

@@ -29,7 +29,7 @@ const filters: Array<'All' | ProjectDomain> = [
 ]
 
 function validLink(value?: string) {
-  return Boolean(value && !value.includes('[ADD'))
+  return Boolean(value && !value.includes('[') && !value.includes(']'))
 }
 
 function usePrefersReducedMotion() {
@@ -148,79 +148,96 @@ function ProjectVisual({ project }: { project: Project }) {
     60 + nodes.length * nodeWidth + Math.max(0, nodes.length - 1) * gap
 
   return (
-    <svg
-      viewBox={`0 0 ${width} 150`}
-      role="img"
-      aria-label={`${project.title} architecture preview`}
-      className="project-visual h-full w-full"
-    >
-      <rect width={width} height="150" rx="12" fill="#F8FAFC" />
-      {nodes.map((node, index) => {
-        const x = 30 + index * (nodeWidth + gap)
-        return (
-          <g key={node.label}>
-            {index < nodes.length - 1 && (
-              <path
-                d={`M${x + nodeWidth} 75 H${x + nodeWidth + gap}`}
-                className="diagram-connector"
-                stroke="#94A3B8"
-                strokeWidth="2"
-                strokeDasharray="5 5"
+    <>
+      <div className="space-y-3 p-4 md:hidden">
+        {nodes.map((node, index) => (
+          <div
+            key={node.label}
+            className="rounded-lg border border-slate-200 bg-slate-50 p-3"
+          >
+            <p className="text-[12px] font-bold text-slate-900">
+              {index + 1}. {node.label}
+            </p>
+            <p className="mt-1 text-[12px] leading-5 text-slate-600">
+              {node.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+      <svg
+        viewBox={`0 0 ${width} 150`}
+        role="img"
+        aria-label={`${project.title} architecture preview`}
+        className="project-visual hidden h-full w-full md:block"
+      >
+        <rect width={width} height="150" rx="12" fill="#F8FAFC" />
+        {nodes.map((node, index) => {
+          const x = 30 + index * (nodeWidth + gap)
+          return (
+            <g key={node.label}>
+              {index < nodes.length - 1 && (
+                <path
+                  d={`M${x + nodeWidth} 75 H${x + nodeWidth + gap}`}
+                  className="diagram-connector"
+                  stroke="#94A3B8"
+                  strokeWidth="2"
+                  strokeDasharray="5 5"
+                />
+              )}
+              <rect
+                x={x}
+                y="45"
+                width={nodeWidth}
+                height="60"
+                rx="8"
+                fill="#FFFFFF"
+                stroke="#CBD5E1"
               />
-            )}
-            <rect
-              x={x}
-              y="45"
-              width={nodeWidth}
-              height="60"
-              rx="8"
-              fill="#FFFFFF"
-              stroke="#CBD5E1"
+              <circle
+                cx={x + 18}
+                cy="65"
+                r="4"
+                fill="#2563EB"
+                className="diagram-status-dot"
+              />
+              <text
+                x={x + 30}
+                y="70"
+                fill="#111827"
+                fontSize="13"
+                fontFamily="ui-monospace, monospace"
+              >
+                {node.label.slice(0, 15)}
+              </text>
+              <text
+                x={x + 16}
+                y="90"
+                fill="#64748B"
+                fontSize="10"
+                fontFamily="ui-sans-serif, sans-serif"
+              >
+                {index === 0 ? 'INPUT' : index === nodes.length - 1 ? 'OUTPUT' : 'PROCESS'}
+              </text>
+            </g>
+          )
+        })}
+        {!reducedMotion && nodes.length > 1 && (
+          <circle r="5" fill="#B6FF3B" className="project-dot">
+            <animateMotion
+              dur="3.6s"
+              repeatCount="indefinite"
+              path={nodes
+                .slice(0, -1)
+                .map(
+                  (_, index) =>
+                    `M${30 + index * (nodeWidth + gap) + nodeWidth} 75 H${30 + (index + 1) * (nodeWidth + gap)}`,
+                )
+                .join(' ')}
             />
-            <circle
-              cx={x + 18}
-              cy="65"
-              r="4"
-              fill="#2563EB"
-              className="diagram-status-dot"
-            />
-            <text
-              x={x + 30}
-              y="70"
-              fill="#111827"
-              fontSize="13"
-              fontFamily="ui-monospace, monospace"
-            >
-              {node.label.slice(0, 15)}
-            </text>
-            <text
-              x={x + 16}
-              y="90"
-              fill="#64748B"
-              fontSize="10"
-              fontFamily="ui-sans-serif, sans-serif"
-            >
-              {index === 0 ? 'INPUT' : index === nodes.length - 1 ? 'OUTPUT' : 'PROCESS'}
-            </text>
-          </g>
-        )
-      })}
-      {!reducedMotion && nodes.length > 1 && (
-        <circle r="5" fill="#B6FF3B" className="project-dot">
-          <animateMotion
-            dur="3.6s"
-            repeatCount="indefinite"
-            path={nodes
-              .slice(0, -1)
-              .map(
-                (_, index) =>
-                  `M${30 + index * (nodeWidth + gap) + nodeWidth} 75 H${30 + (index + 1) * (nodeWidth + gap)}`,
-              )
-              .join(' ')}
-          />
-        </circle>
-      )}
-    </svg>
+          </circle>
+        )}
+      </svg>
+    </>
   )
 }
 
@@ -230,62 +247,79 @@ function ArchitectureDiagram({ project }: { project: Project }) {
   const width = project.architecture.length * nodeWidth + (project.architecture.length - 1) * gap
 
   return (
-    <div className="overflow-x-auto pb-2">
-      <svg
-        viewBox={`0 0 ${width} 120`}
-        role="img"
-        aria-label={`${project.title} architecture diagram`}
-        className="architecture-diagram min-w-[680px]"
-      >
-        {project.architecture.map((node, index) => {
-          const x = index * (nodeWidth + gap)
-          return (
-            <g key={node.label}>
-              {index < project.architecture.length - 1 && (
-                <path
-                  d={`M${x + nodeWidth} 60 H${x + nodeWidth + gap}`}
-                  className="diagram-connector"
-                  stroke="#94A3B8"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
+    <>
+      <div className="space-y-3 md:hidden">
+        {project.architecture.map((node, index) => (
+          <div
+            key={node.label}
+            className="rounded-lg border border-slate-200 bg-white p-3"
+          >
+            <p className="text-[12px] font-bold text-slate-900">
+              {index + 1}. {node.label}
+            </p>
+            <p className="mt-1 text-[12px] leading-5 text-slate-600">
+              {node.detail}
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto pb-2 md:block">
+        <svg
+          viewBox={`0 0 ${width} 120`}
+          role="img"
+          aria-label={`${project.title} architecture diagram`}
+          className="architecture-diagram min-w-[680px]"
+        >
+          {project.architecture.map((node, index) => {
+            const x = index * (nodeWidth + gap)
+            return (
+              <g key={node.label}>
+                {index < project.architecture.length - 1 && (
+                  <path
+                    d={`M${x + nodeWidth} 60 H${x + nodeWidth + gap}`}
+                    className="diagram-connector"
+                    stroke="#94A3B8"
+                    strokeWidth="2"
+                    strokeDasharray="5 5"
+                  />
+                )}
+                <rect
+                  x={x}
+                  y="20"
+                  width={nodeWidth}
+                  height="80"
+                  rx="8"
+                  fill="#FFFFFF"
+                  stroke="#CBD5E1"
                 />
-              )}
-              <rect
-                x={x}
-                y="20"
-                width={nodeWidth}
-                height="80"
-                rx="8"
-                fill="#FFFFFF"
-                stroke="#CBD5E1"
-              />
-              <circle
-                cx={x + 18}
-                cy="42"
-                r="5"
-                fill="#2563EB"
-                className="diagram-status-dot"
-              />
-              <text
-                x={x + 32}
-                y="47"
-                fill="#111827"
-                fontSize="13"
-                fontWeight="700"
-                fontFamily="ui-monospace, monospace"
-              >
-                {node.label}
-              </text>
-              <foreignObject x={x + 14} y="58" width={nodeWidth - 28} height="36">
-                <div className="text-[10px] leading-4 text-slate-500">
-                  {node.detail}
-                </div>
-              </foreignObject>
-            </g>
-          )
-        })}
-      </svg>
-    </div>
+                <circle
+                  cx={x + 18}
+                  cy="42"
+                  r="5"
+                  fill="#2563EB"
+                  className="diagram-status-dot"
+                />
+                <text
+                  x={x + 32}
+                  y="47"
+                  fill="#111827"
+                  fontSize="13"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, monospace"
+                >
+                  {node.label}
+                </text>
+                <foreignObject x={x + 14} y="58" width={nodeWidth - 28} height="36">
+                  <div className="text-[10px] leading-4 text-slate-500">
+                    {node.detail}
+                  </div>
+                </foreignObject>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+    </>
   )
 }
 
@@ -376,6 +410,12 @@ function ProjectModal({
           </section>
           <section>
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+              What it does
+            </h3>
+            <p className="mt-2 leading-7 text-slate-600">{project.whatItDoes}</p>
+          </section>
+          <section>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
               Architecture
             </h3>
             <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -408,6 +448,24 @@ function ProjectModal({
                   >
                     {item}
                   </span>
+                ))}
+              </div>
+            </section>
+          )}
+          {project.screenshots && project.screenshots.length > 0 && (
+            <section>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+                Screenshots
+              </h3>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {project.screenshots.map((screenshot) => (
+                  <img
+                    key={screenshot.src}
+                    src={screenshot.src}
+                    alt={screenshot.alt}
+                    loading="lazy"
+                    className="w-full rounded-lg border border-slate-200"
+                  />
                 ))}
               </div>
             </section>
@@ -726,7 +784,7 @@ function App() {
                 onMouseMove={tiltCard}
                 onMouseLeave={resetTilt}
               >
-                <div className="h-36 border-b border-slate-200">
+                <div className="border-b border-slate-200 md:h-36">
                   <ProjectVisual project={project} />
                 </div>
                 <div className="p-6">
@@ -766,7 +824,7 @@ function App() {
                       What it does
                     </p>
                     <p className="mt-2 text-sm leading-6 text-slate-600">
-                      {project.whatItDoes}
+                      {project.cardSummary}
                     </p>
                   </div>
                   {project.stack.length > 0 && (
