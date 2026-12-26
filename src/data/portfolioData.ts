@@ -1,4 +1,8 @@
-export type ProjectDomain = 'AI / ML' | 'Full-Stack' | 'Research' | 'Agents'
+export type ProjectDomain =
+  | 'AI / ML'
+  | 'Full-Stack'
+  | 'Research'
+  | 'Developer Tools'
 
 export type Project = {
   id: string
@@ -148,63 +152,52 @@ export const portfolioData = {
     },
     {
       id: 'PRJ-03',
-      title: 'Real-Time Sign Language Recognition',
-      domains: ['AI / ML'],
+      title: 'SilentCatch: Python Logging Audit Tool',
+      domains: ['Developer Tools'],
       problem:
-        'Recognize sign language in real time from visual input.',
+        'Logging gaps and risky log statements in Python code are easy to miss.',
       whatItDoes:
-        'A model that recognizes sign language in real time.',
-      stack: [],
-      dataset: '',
-      github: '',
+        'Analyzes Python code with AST without executing it. Detects unlogged exceptions, secrets in logs, duplicate messages, print() usage and unprotected API/database calls. Provides a CLI and Streamlit web app with folder and ZIP scanning, severity filters and JSON report export. Offers optional AI explanations on top of rule-based detection, so findings do not depend on the AI. Limits ZIP upload size and uses GitHub Actions for linting, format checks and tests.',
+      stack: [
+        'Python',
+        'AST',
+        'Streamlit',
+        'pytest',
+        'Ruff',
+        'GitHub Actions',
+        'OpenAI API',
+      ],
+      github: 'https://github.com/SamikshaBokade/SilentCatch',
       architecture: [
         {
           label: 'Input',
-          detail: 'Live visual sign language input',
+          detail: 'Folder or ZIP',
         },
         {
-          label: 'Recognize',
-          detail: 'Sign language recognition model',
+          label: 'AST Parse',
+          detail: 'Parse Python source without executing it',
         },
         {
-          label: 'Output',
-          detail: 'Recognized sign',
+          label: 'Rule Checks',
+          detail: 'Apply deterministic logging rules',
+        },
+        {
+          label: 'Report',
+          detail: 'CLI, web and JSON output',
         },
       ],
-      learnings: ['Implementation details are not yet documented.'],
-    },
-    {
-      id: 'PRJ-04',
-      title: 'Multi-Persona Voice Agent',
-      domains: ['AI / ML', 'Agents'],
-      problem:
-        'A voice agent needs to respond in different personas.',
-      whatItDoes:
-        'A voice agent that can respond as different personas.',
-      stack: [],
-      github: '',
-      architecture: [
-        {
-          label: 'Voice input',
-          detail: 'User speaks to the agent',
-        },
-        {
-          label: 'Persona',
-          detail: 'Different response personas',
-        },
-        {
-          label: 'Voice output',
-          detail: 'Agent response',
-        },
+      learnings: [
+        'Keep detection rule-based and consistent.',
+        'Treat AI explanations as optional.',
+        'Limit uploads for safety.',
       ],
-      learnings: ['Implementation details are not yet documented.'],
     },
   ] as Project[],
   skillGroups: [
     {
       title: 'Languages',
       skills: [
-        { name: 'Python', projectIds: ['PRJ-01'] },
+        { name: 'Python', projectIds: ['PRJ-01', 'PRJ-03'] },
         { name: 'Java' },
         { name: 'C++' },
         { name: 'JavaScript' },
@@ -240,9 +233,14 @@ export const portfolioData = {
       skills: [
         { name: 'Git' },
         { name: 'GitHub' },
-        { name: 'GitHub Actions (CI)' },
+        { name: 'GitHub Actions (CI)', projectIds: ['PRJ-03'] },
         { name: 'Docker' },
         { name: 'API testing' },
+        { name: 'AST', projectIds: ['PRJ-03'] },
+        { name: 'Streamlit', projectIds: ['PRJ-03'] },
+        { name: 'pytest', projectIds: ['PRJ-03'] },
+        { name: 'Ruff', projectIds: ['PRJ-03'] },
+        { name: 'OpenAI API', projectIds: ['PRJ-03'] },
       ],
     },
   ] satisfies SkillGroup[],
@@ -259,6 +257,7 @@ export const portfolioData = {
   }[],
   presets: [
     'Tell me about SmartDocQ',
+    'Tell me about SilentCatch',
     'What is your strongest AI project?',
     'Why hire Samiksha for an AI/ML internship?',
   ],

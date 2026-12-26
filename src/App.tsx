@@ -25,7 +25,7 @@ const filters: Array<'All' | ProjectDomain> = [
   'AI / ML',
   'Full-Stack',
   'Research',
-  'Agents',
+  'Developer Tools',
 ]
 
 function validLink(value?: string) {
@@ -77,12 +77,24 @@ function answerFromPortfolio(query: string) {
   const multimodal = portfolioData.projects.find(
     (project) => project.id === 'PRJ-02',
   )
+  const silentCatch = portfolioData.projects.find(
+    (project) => project.id === 'PRJ-03',
+  )
 
   if (
     q.includes('smartdocq') ||
     (q.includes('smart') && q.includes('doc'))
   ) {
     return `${smartDocQ?.whatItDoes} It uses ${smartDocQ?.stack.join(', ')}.`
+  }
+
+  if (
+    q.includes('silentcatch') ||
+    q.includes('logging audit') ||
+    q.includes('logging gaps') ||
+    q.includes('logging mistakes')
+  ) {
+    return `${silentCatch?.whatItDoes} Its stack is ${silentCatch?.stack.join(', ')}.`
   }
 
   if (
@@ -99,7 +111,7 @@ function answerFromPortfolio(query: string) {
     q.includes('role') ||
     q.includes('fit')
   ) {
-    return 'Samiksha is a final-year B.Tech Artificial Intelligence & Data Science student. Her documented work includes SmartDocQ, ongoing multimodal XAI research, real-time sign language recognition and a multi-persona voice agent. Her listed core stack includes Python, RAG, React, Node.js, Flask and MongoDB Atlas.'
+    return 'Samiksha is a final-year B.Tech Artificial Intelligence & Data Science student. Her documented work includes SmartDocQ, ongoing multimodal XAI research and SilentCatch: Python Logging Audit Tool. Her listed core stack includes Python, RAG, React, Node.js, Flask and MongoDB Atlas.'
   }
 
   if (q.includes('education') || q.includes('degree') || q.includes('study')) {
@@ -114,14 +126,6 @@ function answerFromPortfolio(query: string) {
     return `${multimodal?.whatItDoes} It is marked In Progress.`
   }
 
-  if (q.includes('sign language') || q.includes('sign')) {
-    return 'PRJ-03 is a real-time sign language recognition model. The detailed stack and dataset are not yet added.'
-  }
-
-  if (q.includes('voice') || q.includes('persona')) {
-    return 'PRJ-04 is a multi-persona voice agent that can respond as different personas. Detailed implementation notes are not yet added.'
-  }
-
   if (q.includes('project') || q.includes('work')) {
     return `Documented projects: ${portfolioData.projects
       .map((project) => `${project.id} ${project.title}`)
@@ -129,7 +133,7 @@ function answerFromPortfolio(query: string) {
   }
 
   if (q.includes('skill') || q.includes('stack') || q.includes('language')) {
-    return 'The listed stack includes Python, Java, C++, JavaScript, TypeScript, SQL, Hybrid RAG, vector search, BM25, Reciprocal Rank Fusion, ChromaDB, Gemini, CLIP, Explainable AI, React, Node.js, Flask, MongoDB Atlas, REST APIs, Git, GitHub, GitHub Actions, Docker and API testing.'
+    return 'The listed stack includes Python, Java, C++, JavaScript, TypeScript, SQL, Hybrid RAG, vector search, BM25, Reciprocal Rank Fusion, ChromaDB, Gemini, CLIP, Explainable AI, React, Node.js, Flask, MongoDB Atlas, REST APIs, Git, GitHub, GitHub Actions, Docker, API testing, AST, Streamlit, pytest, Ruff and OpenAI API.'
   }
 
   return 'That detail is not in the portfolio data. Try asking about SmartDocQ, the projects, education, skills, certifications or the AI/ML internship fit.'
@@ -137,26 +141,27 @@ function answerFromPortfolio(query: string) {
 
 function ProjectVisual({ project }: { project: Project }) {
   const reducedMotion = usePrefersReducedMotion()
-  const nodes =
-    project.architecture.length >= 3
-      ? project.architecture.slice(0, 3)
-      : project.architecture
+  const nodes = project.architecture
+  const nodeWidth = 130
+  const gap = 50
+  const width =
+    60 + nodes.length * nodeWidth + Math.max(0, nodes.length - 1) * gap
 
   return (
     <svg
-      viewBox="0 0 560 150"
+      viewBox={`0 0 ${width} 150`}
       role="img"
       aria-label={`${project.title} architecture preview`}
       className="project-visual h-full w-full"
     >
-      <rect width="560" height="150" rx="12" fill="#F8FAFC" />
+      <rect width={width} height="150" rx="12" fill="#F8FAFC" />
       {nodes.map((node, index) => {
-        const x = 30 + index * 180
+        const x = 30 + index * (nodeWidth + gap)
         return (
           <g key={node.label}>
             {index < nodes.length - 1 && (
               <path
-                d={`M${x + 130} 75 H${x + 180}`}
+                d={`M${x + nodeWidth} 75 H${x + nodeWidth + gap}`}
                 className="diagram-connector"
                 stroke="#94A3B8"
                 strokeWidth="2"
@@ -166,7 +171,7 @@ function ProjectVisual({ project }: { project: Project }) {
             <rect
               x={x}
               y="45"
-              width="130"
+              width={nodeWidth}
               height="60"
               rx="8"
               fill="#FFFFFF"
@@ -205,7 +210,13 @@ function ProjectVisual({ project }: { project: Project }) {
           <animateMotion
             dur="3.6s"
             repeatCount="indefinite"
-            path="M160 75 H210 M390 75 H420"
+            path={nodes
+              .slice(0, -1)
+              .map(
+                (_, index) =>
+                  `M${30 + index * (nodeWidth + gap) + nodeWidth} 75 H${30 + (index + 1) * (nodeWidth + gap)}`,
+              )
+              .join(' ')}
           />
         </circle>
       )}
@@ -603,8 +614,7 @@ function App() {
                     PROJECTS
                   </p>
                   <p className="mt-2 text-sm leading-6 text-slate-700">
-                    SmartDocQ, multimodal XAI research, real-time sign recognition,
-                    multi-persona voice agent
+                    SmartDocQ and multimodal XAI research
                   </p>
                 </div>
                 <div>
@@ -631,7 +641,8 @@ function App() {
                     PROJECT
                   </p>
                   <p className="mt-2 text-sm leading-6 text-slate-700">
-                    SmartDocQ: full-stack document assistant
+                    SmartDocQ: full-stack document assistant; SilentCatch:
+                    Python logging audit tool
                   </p>
                 </div>
                 <div>
